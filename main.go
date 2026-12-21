@@ -164,23 +164,33 @@ func reportValuesLoop(client client.IconClient, device *config.IconConfiguration
 func reportValues(ctx context.Context, c client.IconClient, d time.Duration, m *metrics.Metrics, reportConfig *config.ReportConfiguration) {
 	reportedRooms := map[metrics.RoomDescriptor]bool{}
 	m.Connected.Set(c.SysId(), 0)
+	lastError := "_"
 	for {
-		values, err := c.ReadValuesContext(ctx)
-		if err != nil {
-			logger.Printf("Client %s - failed to read values caused by %s", c.SysId(), err.Error())
-			m.RemoveSystem(c.SysId())
-			value := sleep(ctx, d)
-			if value > 0 {
-				break
-			}
-			continue
-		}
-		m.Connected.Set(c.SysId(), 1)
-		metrics.Report(values, c.SysId(), m, reportConfig, &reportedRooms)
+		readAndReportValues(ctx, c, d, m, reportConfig, reportedRooms, &lastError)
 		value := sleep(ctx, d)
 		if value > 0 {
 			break
 		}
+	}
+}
+
+// Report logic for a single iCON device.
+func readAndReportValues(ctx context.Context, c client.IconClient, d time.Duration, m *metrics.Metrics, reportConfig *config.ReportConfiguration, reportedRooms map[metrics.RoomDescriptor]bool, lastError *string) {
+	values, err := c.ReadValuesContext(ctx)
+	if err != nil {
+		m.RemoveSystem(c.SysId())
+		errStr := err.Error()
+		if *lastError != errStr {
+			logger.Printf("Client %s - failed to read values caused by %s", c.SysId(), errStr)
+			*lastError = errStr
+		}
+		return
+	}
+	m.Connected.Set(c.SysId(), 1)
+	metrics.Report(values, c.SysId(), m, reportConfig, &reportedRooms)
+	if *lastError != "" {
+		logger.Printf("Client %s - connected with %d rooms", c.SysId(), len(reportedRooms))
+		*lastError = ""
 	}
 }
 
