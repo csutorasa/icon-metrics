@@ -15,12 +15,15 @@ func ParseArgs() (*Args, error) {
 func Parse(arguments []string) (*Args, error) {
 	flagSet := flag.NewFlagSet(arguments[0], flag.ContinueOnError)
 	configPath := flagSet.String("config", "", "Configuration file url")
-	flagSet.Parse(arguments[1:])
+	err := flagSet.Parse(arguments[1:])
+	if err != nil {
+		return nil, err
+	}
 	args := &Args{
 		Config: *configPath,
 	}
 	args.setDefaults()
-	err := args.validateConfig()
+	err = args.validateConfig()
 	if err != nil {
 		return args, fmt.Errorf("invalid args: %w", err)
 	}
