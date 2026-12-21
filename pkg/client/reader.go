@@ -29,22 +29,7 @@ func NewIconReaderClient(c *http.Client, baseUrl *url.URL) IconReaderClient {
 }
 
 func (client *IconReaderHttpClient) ReadValues(ctx context.Context, session *IconSession) (*model.DataPollResponse, error) {
-	req, err := postFormRequestContextWithSession(ctx, getUrlWithPath(client.url, "index.php"), readValuesRequest(), session)
-	if err != nil {
-		return nil, err
-	}
-	res, err := client.client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer res.Body.Close()
-	updateSession(res, session)
-	data := &model.DataPollResponse{}
-	err = unmarshalBody(res, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data, nil
+	return postRead[model.DataPollResponse](ctx, client.client, getUrlWithPath(client.url, "index.php"), readValuesRequest(), session)
 }
 
 func readValuesRequest() url.Values {

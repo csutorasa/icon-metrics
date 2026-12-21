@@ -1,8 +1,14 @@
 package client
 
 import (
+	"errors"
 	"fmt"
 )
+
+var ErrNoSessionFound = errors.New("no session was found")
+var ErrMultipleSessionFound = errors.New("multiple session cookies found")
+var ErrInvalidSession = errors.New("session is invalid")
+var ErrBodyTooLong = errors.New("response body is too long")
 
 // Error that is used when the iCon device responds with an unsuccessful status code.
 type ErrHttpStatus struct {

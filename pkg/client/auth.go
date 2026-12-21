@@ -2,7 +2,6 @@ package client
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"net/url"
 )
@@ -14,7 +13,7 @@ type IconSession struct {
 
 // Returns true if the session has an ID.
 func (s *IconSession) Valid() bool {
-	return s.sessionId != ""
+	return s != nil && s.sessionId != ""
 }
 
 // Manages auth to an iCON device.
@@ -40,41 +39,15 @@ type IconPhpAuthClient struct {
 }
 
 func (client *IconPhpAuthClient) Login(ctx context.Context, sysId string, password string) (*IconSession, error) {
-	req, err := postFormRequestContext(ctx, client.url.String(), loginRequest(sysId, password))
+	res, err := postAuth(ctx, client.client, client.url.String(), loginRequest(sysId, password))
 	if err != nil {
 		return nil, err
 	}
-	res, err := client.client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer res.Body.Close()
-	err = validateAction(res)
-	if err != nil {
-		return nil, err
-	}
-	session, ok := findSesson(res)
-	if !ok {
-		return nil, errors.New("no session was found")
-	}
-	return session, nil
+	return findSessonFromResponse(res)
 }
 
 func (client *IconPhpAuthClient) Logout(ctx context.Context, session *IconSession) error {
-	req, err := postFormRequestContextWithSession(ctx, getUrlWithPath(client.url, "index.php"), logoutRequest(), session)
-	if err != nil {
-		return err
-	}
-	res, err := client.client.Do(req)
-	if err != nil {
-		return err
-	}
-	defer res.Body.Close()
-	err = validateStatusCode(res)
-	if err != nil {
-		return err
-	}
-	return nil
+	return postAction(ctx, client.client, getUrlWithPath(client.url, "index.php"), logoutRequest(), session)
 }
 
 func loginRequest(sysId string, password string) url.Values {
