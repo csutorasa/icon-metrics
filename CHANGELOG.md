@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+Bump go version to 1.27.
+Bump dependency versions.
+Add error checking for parsing flags.
+Clean up logging for repeated errors.
+
 ## 1.3.4
 
 Bump go version to 1.25.
