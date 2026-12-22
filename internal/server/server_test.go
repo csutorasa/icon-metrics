@@ -10,27 +10,38 @@ import (
 	"github.com/csutorasa/icon-metrics/internal/server"
 )
 
-const testPort = 8888
-
-var testClient = &http.Client{
-	Transport: &http.Transport{
-		Dial: (&net.Dialer{
+func newTestServer() (server.IconMetricsServer, net.Listener, *testClient) {
+	l, err := net.Listen("tcp", ":0")
+	if err != nil {
+		panic(err)
+	}
+	addr := l.Addr().(*net.TCPAddr)
+	s := server.NewIconMetricsServer(-1)
+	c := &testClient{
+		client: &http.Client{
+			Transport: &http.Transport{
+				Dial: (&net.Dialer{
+					Timeout: 1 * time.Second,
+				}).Dial,
+			},
 			Timeout: 1 * time.Second,
-		}).Dial,
-	},
-	Timeout: 1 * time.Second,
+		},
+		port: addr.Port,
+	}
+	return s, l, c
 }
 
-func newTestServer() server.IconMetricsServer {
-	return server.NewIconMetricsServer(testPort)
+type testClient struct {
+	client *http.Client
+	port   int
 }
 
-func get(url string) (*http.Response, []byte, error) {
-	req, err := http.NewRequest(http.MethodGet, fmt.Sprintf("http://localhost:%d/%s", testPort, url), nil)
+func (c *testClient) get(url string) (*http.Response, []byte, error) {
+	req, err := http.NewRequest(http.MethodGet, fmt.Sprintf("http://localhost:%d/%s", c.port, url), nil)
 	if err != nil {
 		return nil, nil, err
 	}
-	res, err := testClient.Do(req)
+	res, err := c.client.Do(req)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -42,8 +53,8 @@ func get(url string) (*http.Response, []byte, error) {
 	return res, body, nil
 }
 
-func getOk(url string) ([]byte, error) {
-	res, body, err := get(url)
+func (c *testClient) getOk(url string) ([]byte, error) {
+	res, body, err := c.get(url)
 	if err != nil {
 		return body, err
 	}

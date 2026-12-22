@@ -74,7 +74,7 @@ func startServer(port int) server.IconMetricsServer {
 	t := metrics.NewTimer()
 	logger.Printf("Server - starting on port %d", port)
 	s := server.NewIconMetricsServer(port)
-	err := s.Start()
+	err := s.Start(nil)
 	if err != nil {
 		logger.Panicf("Server - failed to start caused by %s", err.Error())
 	}

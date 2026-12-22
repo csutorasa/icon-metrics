@@ -15,10 +15,11 @@ import (
 type IconMetricsServer interface {
 	io.Closer
 	// Starts to listen and serve.
-	Start() error
+	// Accepts and optional listener. If omitted the server address will be used instead.
+	Start(l net.Listener) error
 	// Stops serving and listening.
 	Stop(context context.Context) error
-	// Stops serving and listening.
+	// Sets the server status.
 	SetStatus(status ServerStatus)
 }
 
@@ -37,8 +38,35 @@ func NewIconMetricsServer(port int) IconMetricsServer {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /metrics", server.metricsHandlerFunc)
 	mux.HandleFunc("GET /status", server.statusHandlerFunc)
+	if port < 0 {
+		server.server = &http.Server{
+			Handler:        mux,
+			ReadTimeout:    10 * time.Second,
+			WriteTimeout:   10 * time.Second,
+			MaxHeaderBytes: 1 << 20,
+		}
+	} else {
+		server.server = &http.Server{
+			Addr:           fmt.Sprintf(":%d", port),
+			Handler:        mux,
+			ReadTimeout:    10 * time.Second,
+			WriteTimeout:   10 * time.Second,
+			MaxHeaderBytes: 1 << 20,
+		}
+	}
+	return server
+}
+
+func newIconMetricsServer(address string) IconMetricsServer {
+	server := &iconMetricsServer{
+		metricsHandler: prometheus.PrometheusHandler(),
+		status:         ServerStatusStarting,
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /metrics", server.metricsHandlerFunc)
+	mux.HandleFunc("GET /status", server.statusHandlerFunc)
 	server.server = &http.Server{
-		Addr:           fmt.Sprintf(":%d", port),
+		Addr:           address,
 		Handler:        mux,
 		ReadTimeout:    10 * time.Second,
 		WriteTimeout:   10 * time.Second,
@@ -47,21 +75,27 @@ func NewIconMetricsServer(port int) IconMetricsServer {
 	return server
 }
 
-func (publisher *iconMetricsServer) Start() error {
-	ln, err := net.Listen("tcp", publisher.server.Addr)
-	if err != nil {
-		return err
+func (s *iconMetricsServer) Start(l net.Listener) error {
+	if l == nil {
+		if s.server.Addr == "" {
+			return fmt.Errorf("missing listener and server address")
+		}
+		ln, err := net.Listen("tcp", s.server.Addr)
+		if err != nil {
+			return err
+		}
+		l = ln
 	}
 	go func() {
-		publisher.server.Serve(ln)
+		s.server.Serve(l)
 	}()
 	return nil
 }
 
-func (publisher *iconMetricsServer) Stop(context context.Context) error {
-	return publisher.server.Shutdown(context)
+func (s *iconMetricsServer) Stop(context context.Context) error {
+	return s.server.Shutdown(context)
 }
 
-func (publisher *iconMetricsServer) Close() error {
-	return publisher.server.Close()
+func (s *iconMetricsServer) Close() error {
+	return s.server.Close()
 }
