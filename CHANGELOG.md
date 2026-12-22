@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+Fix restoring client connection after errors.
+
 ## 1.4.0
 
 Bump go version to 1.27.

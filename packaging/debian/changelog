@@ -1,3 +1,9 @@
+icon-metrics (1.4.1) stable; urgency=mid
+
+  Fix restoring client connection after errors.
+
+ -- Ármin Csutorás <csutorasa@gmail.com>  Tue, 22 Dec 2026 12:00:00 +0000
+
 icon-metrics (1.4.0) stable; urgency=low
 
   Bump go version to 1.27.

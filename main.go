@@ -166,7 +166,7 @@ func reportValues(ctx context.Context, c client.IconClient, d time.Duration, m *
 	m.Connected.Set(c.SysId(), 0)
 	lastError := "_"
 	for {
-		readAndReportValues(ctx, c, d, m, reportConfig, reportedRooms, &lastError)
+		readAndReportValues(ctx, c, d, m, reportConfig, &reportedRooms, &lastError)
 		value := sleep(ctx, d)
 		if value > 0 {
 			break
@@ -175,7 +175,7 @@ func reportValues(ctx context.Context, c client.IconClient, d time.Duration, m *
 }
 
 // Report logic for a single iCON device.
-func readAndReportValues(ctx context.Context, c client.IconClient, d time.Duration, m *metrics.Metrics, reportConfig *config.ReportConfiguration, reportedRooms map[metrics.RoomDescriptor]bool, lastError *string) {
+func readAndReportValues(ctx context.Context, c client.IconClient, d time.Duration, m *metrics.Metrics, reportConfig *config.ReportConfiguration, reportedRooms *map[metrics.RoomDescriptor]bool, lastError *string) {
 	values, err := c.ReadValuesContext(ctx)
 	if err != nil {
 		m.RemoveSystem(c.SysId())
@@ -187,9 +187,9 @@ func readAndReportValues(ctx context.Context, c client.IconClient, d time.Durati
 		return
 	}
 	m.Connected.Set(c.SysId(), 1)
-	metrics.Report(values, c.SysId(), m, reportConfig, &reportedRooms)
+	metrics.Report(values, c.SysId(), m, reportConfig, reportedRooms)
 	if *lastError != "" {
-		logger.Printf("Client %s - connected with %d rooms", c.SysId(), len(reportedRooms))
+		logger.Printf("Client %s - connected with %d rooms", c.SysId(), len(*reportedRooms))
 		*lastError = ""
 	}
 }
