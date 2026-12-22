@@ -14,6 +14,22 @@ func NewInMemoryRoomMetric() *InMemoryRoomMetric {
 	}
 }
 
+func (m *InMemoryRoomMetric) Get(sysId string, roomId string, roomName string) (float64, bool) {
+	_, ok := m.v[sysId]
+	if !ok {
+		return 0, false
+	}
+	roomDescriptor := metrics.RoomDescriptor{
+		Id:   roomId,
+		Name: roomName,
+	}
+	f, ok := m.v[sysId][roomDescriptor]
+	if !ok {
+		return 0, false
+	}
+	return f, true
+}
+
 func (m *InMemoryRoomMetric) Set(sysId string, roomId string, roomName string, f float64) {
 	_, ok := m.v[sysId]
 	if !ok {

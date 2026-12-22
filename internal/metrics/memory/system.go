@@ -10,6 +10,14 @@ func NewInMemorySystemMetric() *InMemorySystemMetric {
 	}
 }
 
+func (m *InMemorySystemMetric) Get(sysId string) (float64, bool) {
+	f, ok := m.v[sysId]
+	if !ok {
+		return 0, false
+	}
+	return f, true
+}
+
 func (m *InMemorySystemMetric) Set(sysId string, f float64) {
 	m.v[sysId] = f
 }
