@@ -1,77 +1,10 @@
 package prometheus
 
 import (
-	"strconv"
-	"time"
-
 	"github.com/csutorasa/icon-metrics/internal/metrics"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 )
-
-var genericParameters = []string{"sysId"}
-
-type PrometheusSystemMetric struct {
-	gauge *prometheus.GaugeVec
-}
-
-func NewPrometheusSystemMetric(opts prometheus.GaugeOpts) *PrometheusSystemMetric {
-	return &PrometheusSystemMetric{
-		gauge: promauto.NewGaugeVec(opts, genericParameters),
-	}
-}
-
-func (m *PrometheusSystemMetric) Set(sysId string, f float64) {
-	m.gauge.WithLabelValues(sysId).Set(f)
-}
-
-func (m *PrometheusSystemMetric) Remove(sysId string) {
-	m.gauge.DeleteLabelValues(sysId)
-}
-
-var roomParameters = append(genericParameters, "id", "room")
-
-type PrometheusRoomMetric struct {
-	gauge *prometheus.GaugeVec
-}
-
-func NewPrometheusRoomMetric(opts prometheus.GaugeOpts) *PrometheusRoomMetric {
-	return &PrometheusRoomMetric{
-		gauge: promauto.NewGaugeVec(opts, roomParameters),
-	}
-}
-
-func (m *PrometheusRoomMetric) Set(sysId string, roomId string, roomName string, f float64) {
-	m.gauge.WithLabelValues(sysId, roomId, roomName).Set(f)
-}
-
-func (m *PrometheusRoomMetric) RemoveSystem(sysId string) {
-	m.gauge.DeletePartialMatch(prometheus.Labels{"sysId": sysId})
-}
-
-func (m *PrometheusRoomMetric) Remove(sysId string, roomId string, roomName string) {
-	m.gauge.DeleteLabelValues(sysId, roomId, roomName)
-}
-
-var httpParameters = append(genericParameters, "name", "response")
-
-type PrometheushttpMetric struct {
-	summary *prometheus.SummaryVec
-}
-
-func NewPrometheusHttpMetric(opts prometheus.SummaryOpts) *PrometheushttpMetric {
-	return &PrometheushttpMetric{
-		summary: promauto.NewSummaryVec(opts, httpParameters),
-	}
-}
-
-func (m *PrometheushttpMetric) Observe(sysId string, name string, statusCode int, duration time.Duration) {
-	m.summary.WithLabelValues(sysId, name, strconv.Itoa(statusCode)).Observe(duration.Seconds())
-}
-
-func (m *PrometheushttpMetric) RemoveSystem(sysId string) {
-	m.summary.DeletePartialMatch(prometheus.Labels{"sysId": sysId})
-}
 
 // Registers application metrics
 func RegisterMetrics() *metrics.Metrics {
