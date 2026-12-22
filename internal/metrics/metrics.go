@@ -44,6 +44,7 @@ func (m *Metrics) RemoveSystem(sysId string) {
 	m.RoomTargetTemperature.RemoveSystem(sysId)
 	m.RoomTemperature.RemoveSystem(sysId)
 	m.Connected.Remove(sysId)
+	m.WaterTemperature.Remove(sysId)
 	m.ExternalTemperature.Remove(sysId)
 	m.Heating.Remove(sysId)
 	m.Eco.Remove(sysId)

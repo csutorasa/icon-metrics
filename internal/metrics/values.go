@@ -26,6 +26,7 @@ func Report(values *model.DataPollResponse, sysId string, m *Metrics, config *co
 		}
 	}
 
+	setSystemValue(config.WaterTemperature, m.WaterTemperature, sysId, values.WaterTemperature)
 	setSystemValue(config.ExternalTemperature, m.ExternalTemperature, sysId, values.ExternalTemperature)
 	setSystemValue(config.Heating, m.Heating, sysId, boolToFloat64(values.HeatingCooling == model.Heating))
 	setSystemValue(config.Eco, m.Eco, sysId, boolToFloat64(values.ComfortEco == model.Eco))

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.2
+
+Fix water temperature reporting.
+
 ## 1.4.1
 
 Fix restoring client connection after errors.
